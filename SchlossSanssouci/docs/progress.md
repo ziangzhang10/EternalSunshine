@@ -29,8 +29,10 @@
   entrance, and passage from the Marble Hall into an adjacent room through the
   new openings. The production preview loaded without console errors or failed
   requests.
-- No website deployment, remote repository creation, commit, or push has been
-  performed for this web MVP.
+- The viewer and source assets are pushed to the existing public repository.
+  The Pages workflow is available, but no successful public site deployment
+  has completed yet. Run it manually with `deploy=true` after GitHub Pages is
+  configured to use GitHub Actions.
 
 ## Known limitations
 
