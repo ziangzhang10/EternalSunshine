@@ -1,34 +1,79 @@
 # Schloss Sanssouci
 
-First-pass Blender model of Sanssouci Palace, intended for continued iteration.
-The model uses approximate metre-scale dimensions and a simplified room layout;
-it is a study model, not a measured survey or conservation-grade reconstruction.
+An approximate metre-scale Blender study and browser-based first-person viewer
+for Sanssouci Palace. It is not a measured survey or conservation-grade model.
+The source scene is arranged east-west, with the garden facade south and the
+Court of Honour north.
 
-The long palace is arranged east-west. The garden facade is south; the Court of
-Honour and its semicircular colonnade are north. The roof can be toggled in the
-`Palace shell` collection. Interior room labels are included in the floor-plan
-preview.
+## Source model and Blender previews
 
-## Generate
+The original `schloss_sanssouci.blend` remains the editable source. The existing
+scene-generation script can recreate the Blender file and previews:
 
-From the EternalSunshine project root:
-
-```text
+```powershell
 blender --background --python SchlossSanssouci/generate_sanssouci.py
 ```
 
-The script writes:
+The runtime exporter opens and edits a copy in memory; it does not save changes
+to the source `.blend`.
 
-- `schloss_sanssouci.blend` — editable Blender scene
-- `schloss_sanssouci_preview.png` — garden-side exterior view
-- `schloss_sanssouci_floorplan.png` — roof-free annotated plan view
+## Virtual Sanssouci
 
-## Source references
+### Requirements
 
-- [Interiors of Sanssouci Palace](https://www.schloss-sanssouci.info/en/sanssouci-palace-interiors/) — room order, north/south orientation, and the published plan/elevations. Its plan caption credits the Building Office of Georg Wenzeslaus von Knobelsdorff, c. 1744/45, via the Prussian Palaces and Gardens Foundation publication.
-- [Construction and Architecture of Sanssouci Palace](https://www.schloss-sanssouci.info/en/sanssouci-palace-construction-architecture/) — one-storey elongated form, fifteen-bay garden facade, central domed pavilion, semicircular Court of Honour, and later service-wing extensions.
-- [Prussian Palaces and Gardens Foundation: Sanssouci Palace](https://www.spsg.de/en/palaces-gardens/object/sanssouci-palace/) — official site overview.
+- Blender 5.3 or later, with the glTF 2.0 exporter
+- Node.js 22.12+ and npm
 
-Room positions are adapted from the simplified published plan. The exact
-dimensions, partition locations, fenestration, and service-wing geometry are
-estimated and should be checked against measured drawings before precision work.
+### Export the browser model
+
+From the repository root:
+
+```powershell
+blender --background SchlossSanssouci/schloss_sanssouci.blend --python SchlossSanssouci/tools/export_glb.py
+```
+
+This inspects the scene, reports missing textures or unfamiliar material nodes,
+adds a derived north entrance and interior doorway openings for navigation, and
+exports a Y-up GLB to `web/public/assets/sanssouci.glb`. GLB embeds referenced
+images. The Blender Z-up source is preserved.
+
+### Run, check, and build
+
+```powershell
+cd SchlossSanssouci/web
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. Click **Enter the palace**, then use WASD
+and the mouse; Esc releases the pointer, and R resets to the forecourt.
+
+```powershell
+npm run typecheck
+npm run build
+npm run preview
+```
+
+### GitHub Pages
+
+Vite is configured for the repository URL
+`https://ziangzhang10.github.io/EternalSunshine/`. The Pages workflow is
+manual-only: run **Deploy Virtual Sanssouci** from GitHub Actions and set
+`deploy` to `true` to publish. A normal build or push will not deploy the site.
+Pages must be configured to use GitHub Actions in repository settings. Do not
+publish until the model and repository contents have been reviewed.
+
+## Current model scope and references
+
+The source contains 531 objects (512 meshes), 17 materials, no animation
+actions, and no image textures used by materials. The runtime preparation adds a
+north-facing entry and openings between the simplified room partitions so the
+visitor can move between the main rooms. The service wings and architectural
+details remain simplified; room and wall positions are estimated.
+
+- [Interiors of Sanssouci Palace](https://www.schloss-sanssouci.info/en/sanssouci-palace-interiors/) — room arrangement, orientation, and published plan/elevations.
+- [Construction and Architecture of Sanssouci Palace](https://www.schloss-sanssouci.info/en/sanssouci-palace-construction-architecture/) — one-storey form, fifteen-bay garden facade, domed pavilion, Court of Honour, and later wings.
+- [Prussian Palaces and Gardens Foundation](https://www.spsg.de/en/palaces-gardens/object/sanssouci-palace/) — official palace overview.
+
+See [docs/architecture.md](docs/architecture.md) for the application design and
+[docs/progress.md](docs/progress.md) for tested behavior and known limitations.

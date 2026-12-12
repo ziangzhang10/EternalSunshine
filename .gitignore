@@ -1,0 +1,16 @@
+# JavaScript dependencies and generated builds
+node_modules/
+**/node_modules/
+**/dist/
+**/.vite/
+
+# Blender autosaves and backups
+*.blend1
+*.blend2
+*.blend@
+
+# Local logs and environment files
+*.log
+.env
+.env.*
+!.env.example

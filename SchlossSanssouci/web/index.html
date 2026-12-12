@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Explore a first-person, interactive study model of Schloss Sanssouci."
+    />
+    <title>Virtual Sanssouci</title>
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="viewport" aria-label="Interactive 3D model of Schloss Sanssouci"></canvas>
+      <section id="loading" class="panel" aria-live="polite">
+        <p class="eyebrow">A virtual architecture study</p>
+        <h1>Schloss Sanssouci</h1>
+        <p id="load-status">Loading palace model…</p>
+        <progress id="load-progress" max="100" value="0"></progress>
+      </section>
+      <section id="welcome" class="panel hidden" aria-live="polite">
+        <p class="eyebrow">Virtual Sanssouci</p>
+        <h1>Explore the palace</h1>
+        <p>Click below to enter. The model is an approximate first-pass study.</p>
+        <ul>
+          <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</li>
+          <li>Mouse to look around</li>
+          <li><kbd>Esc</kbd> release the mouse</li>
+          <li><kbd>R</kbd> reset to the north forecourt</li>
+        </ul>
+        <button id="enter-button" type="button">Enter the palace</button>
+      </section>
+      <section id="error" class="panel error hidden" role="alert">
+        <h1>Could not load the palace</h1>
+        <p id="error-message"></p>
+        <p>Check that the generated GLB is present at <code>web/public/assets/sanssouci.glb</code>.</p>
+      </section>
+      <div id="hud" class="hud hidden" aria-live="polite">
+        <span id="control-instructions">WASD move · Mouse look · Esc release · R reset</span>
+        <button id="reset-button" type="button">Reset position</button>
+      </div>
+      <div id="crosshair" class="crosshair hidden" aria-hidden="true">+</div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
