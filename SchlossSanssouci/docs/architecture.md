@@ -29,8 +29,8 @@ camera, gravity, player capsule, and collision calculations.
 
 ## Runtime
 
-- **Vite** serves `web/` and builds a static site using the repository Pages
-  base path.
+- **Vite** serves `web/` and builds the viewer with the repository subpath
+  `/EternalSunshine/SchlossSanssouci/`.
 - **Three.js** owns the scene, renderer, lighting, resize handling, and GLB
   loading.
 - Browser pointer lock handles mouse look; WASD input drives the player.
@@ -43,8 +43,8 @@ camera, gravity, player capsule, and collision calculations.
 
 ## Deployment
 
-`.github/workflows/virtual-sanssouci-pages.yml` is workflow-dispatch only. It
-builds the site on manual invocation; a `deploy` input defaults to `false`.
-The deploy job runs only when that input is explicitly set to `true`, and
-publishes the Vite artifact through GitHub Pages. Repository Pages settings must
-select GitHub Actions as the source.
+`.github/workflows/virtual-sanssouci-pages.yml` builds one Pages artifact with
+the project landing page at its root and the Vite viewer under
+`SchlossSanssouci/`. It is workflow-dispatch only; the `deploy` input defaults
+to `false`. The deploy job runs only when that input is explicitly set to
+`true`. Repository Pages settings must select GitHub Actions as the source.

@@ -56,12 +56,13 @@ npm run preview
 
 ### GitHub Pages
 
-Vite is configured for the repository URL
-`https://ziangzhang10.github.io/EternalSunshine/`. The Pages workflow is
-manual-only: run **Deploy Virtual Sanssouci** from GitHub Actions and set
-`deploy` to `true` to publish. A normal build or push will not deploy the site.
-Pages must be configured to use GitHub Actions in repository settings. Do not
-publish until the model and repository contents have been reviewed.
+The single Pages deployment serves the project landing page at
+`https://ziangzhang10.github.io/EternalSunshine/` and the viewer at
+`https://ziangzhang10.github.io/EternalSunshine/SchlossSanssouci/`. The workflow
+builds the viewer into that subpath and includes the landing page in the same
+Pages artifact. Pages must be configured to use GitHub Actions. To publish,
+run **Deploy Virtual Sanssouci** from GitHub Actions and set `deploy` to
+`true`.
 
 ## Current model scope and references
 

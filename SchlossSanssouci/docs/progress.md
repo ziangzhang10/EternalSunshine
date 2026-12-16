@@ -14,7 +14,9 @@
 - Added the Three.js/Vite/TypeScript viewer with GLB loading progress/error
   states, pointer lock, WASD movement, gravity, capsule/Octree collision, and
   reset controls.
-- Added a repository-base-path build and a manually gated Pages workflow.
+- Added one Pages artifact with a project landing page and the Sanssouci viewer
+  at `/EternalSunshine/SchlossSanssouci/`.
+- Added a manually gated Pages workflow.
 - Added shared repository instructions and architecture/progress docs.
 
 ## Validation status
@@ -30,9 +32,7 @@
   new openings. The production preview loaded without console errors or failed
   requests.
 - The viewer and source assets are pushed to the existing public repository.
-  The Pages workflow is available, but no successful public site deployment
-  has completed yet. Run it manually with `deploy=true` after GitHub Pages is
-  configured to use GitHub Actions.
+  The updated combined-site artifact still needs a successful Pages deployment.
 
 ## Known limitations
 

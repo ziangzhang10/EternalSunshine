@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  base: "/EternalSunshine/",
+  base: "/EternalSunshine/SchlossSanssouci/",
   cacheDir: resolve(tmpdir(), "eternalsunshine-vite-cache"),
   server: {
     host: "127.0.0.1",

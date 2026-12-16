@@ -35,10 +35,15 @@ jobs:
         run: npm ci
       - name: Type-check and build
         run: npm run build
+      - name: Assemble the single Pages site
+        run: |
+          mkdir -p "$RUNNER_TEMP/pages-site/SchlossSanssouci"
+          cp -R dist/. "$RUNNER_TEMP/pages-site/SchlossSanssouci/"
+          cp ../../site/index.html "$RUNNER_TEMP/pages-site/index.html"
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: SchlossSanssouci/web/dist
+          path: ${{ runner.temp }}/pages-site
 
   deploy:
     if: inputs.deploy == true
