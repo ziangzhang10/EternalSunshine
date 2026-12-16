@@ -16,7 +16,10 @@
   reset controls.
 - Added one Pages artifact with a project landing page and the Sanssouci viewer
   at `/EternalSunshine/SchlossSanssouci/`.
-- Added a manually gated Pages workflow.
+- Added CI on pull requests and pushes to `main`, including TypeScript checks,
+  production build, and a Playwright smoke test that verifies the GLB loads.
+- Configured successful pushes to `main` to deploy the Pages artifact; pull
+  requests do not publish.
 - Added shared repository instructions and architecture/progress docs.
 
 ## Validation status
@@ -31,8 +34,10 @@
   entrance, and passage from the Marble Hall into an adjacent room through the
   new openings. The production preview loaded without console errors or failed
   requests.
+- The new Playwright smoke test passed locally against the production preview.
 - The viewer and source assets are pushed to the existing public repository.
-  The updated combined-site artifact still needs a successful Pages deployment.
+- The combined Pages site was deployed successfully, and the public viewer and
+  GLB asset were verified in the browser.
 
 ## Known limitations
 

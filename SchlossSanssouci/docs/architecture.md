@@ -43,8 +43,10 @@ camera, gravity, player capsule, and collision calculations.
 
 ## Deployment
 
-`.github/workflows/virtual-sanssouci-pages.yml` builds one Pages artifact with
-the project landing page at its root and the Vite viewer under
-`SchlossSanssouci/`. It is workflow-dispatch only; the `deploy` input defaults
-to `false`. The deploy job runs only when that input is explicitly set to
-`true`. Repository Pages settings must select GitHub Actions as the source.
+`.github/workflows/virtual-sanssouci-pages.yml` runs type-checking, a
+production build, and a Chromium browser smoke test on pull requests and pushes
+to `main`. It builds one Pages artifact with the project landing page at its
+root and the Vite viewer under `SchlossSanssouci/`. Successful pushes to
+`main` deploy automatically; pull requests only run checks. Manual workflow
+runs deploy only when `deploy` is explicitly set to `true`. Repository Pages
+settings must select GitHub Actions as the source.

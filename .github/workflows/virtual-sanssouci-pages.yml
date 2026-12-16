@@ -1,6 +1,12 @@
 name: Deploy Virtual Sanssouci
 
 on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       deploy:
@@ -35,6 +41,10 @@ jobs:
         run: npm ci
       - name: Type-check and build
         run: npm run build
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Run browser smoke tests
+        run: npm run test:e2e
       - name: Assemble the single Pages site
         run: |
           mkdir -p "$RUNNER_TEMP/pages-site/SchlossSanssouci"
@@ -46,7 +56,7 @@ jobs:
           path: ${{ runner.temp }}/pages-site
 
   deploy:
-    if: inputs.deploy == true
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true)
     needs: build
     runs-on: ubuntu-latest
     permissions:

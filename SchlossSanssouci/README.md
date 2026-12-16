@@ -51,6 +51,8 @@ and the mouse; Esc releases the pointer, and R resets to the forecourt.
 ```powershell
 npm run typecheck
 npm run build
+npx playwright install chromium
+npm run test:e2e
 npm run preview
 ```
 
@@ -60,9 +62,11 @@ The single Pages deployment serves the project landing page at
 `https://ziangzhang10.github.io/EternalSunshine/` and the viewer at
 `https://ziangzhang10.github.io/EternalSunshine/SchlossSanssouci/`. The workflow
 builds the viewer into that subpath and includes the landing page in the same
-Pages artifact. Pages must be configured to use GitHub Actions. To publish,
-run **Deploy Virtual Sanssouci** from GitHub Actions and set `deploy` to
-`true`.
+Pages artifact. Pull requests to `main` and pushes to `main` run type-checking,
+a production build, and a Chromium browser smoke test. Successful pushes to
+`main` deploy automatically; pull requests do not deploy. Pages must be
+configured to use GitHub Actions as its source. A manual workflow run with
+`deploy` left false runs checks without publishing.
 
 ## Current model scope and references
 
