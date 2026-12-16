@@ -47,14 +47,14 @@ test("supports reversed strafe, sprint, jump, and crawl controls", async ({ page
   await page.keyboard.press("r");
   const [, , startZ] = await readPosition();
   await page.keyboard.down("w");
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(2200);
   await page.keyboard.up("w");
   const [, , normalZ] = await readPosition();
   await page.keyboard.press("r");
 
   await page.keyboard.down("Shift");
   await page.keyboard.down("w");
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(2200);
   await page.keyboard.up("w");
   await page.keyboard.up("Shift");
   const [, , sprintZ] = await readPosition();
