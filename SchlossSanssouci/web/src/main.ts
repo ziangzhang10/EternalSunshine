@@ -52,9 +52,16 @@ scene.add(sun);
 
 const worldOctree = new Octree();
 const playerRadius = 0.32;
+const standingColliderHeight = 1.0;
+const crawlingColliderHeight = 0.25;
 const playerCollider = new Capsule(
   new THREE.Vector3(0, 0.35, -20),
-  new THREE.Vector3(0, 1.35, -20),
+  new THREE.Vector3(0, 0.35 + standingColliderHeight, -20),
+  playerRadius,
+);
+const stanceClearanceCollider = new Capsule(
+  new THREE.Vector3(),
+  new THREE.Vector3(),
   playerRadius,
 );
 const velocity = new THREE.Vector3();
@@ -68,6 +75,7 @@ const spawn = new THREE.Vector3(0, 0, -20);
 let yaw = Math.PI;
 let pitch = 0;
 let onGround = false;
+let isCrawling = false;
 let loaded = false;
 let dragLookFallback = false;
 let isDragging = false;
@@ -85,7 +93,7 @@ function resize(): void {
 
 function setCameraFromCollider(): void {
   camera.position.copy(playerCollider.end);
-  camera.position.y += 0.35;
+  camera.position.y += isCrawling ? 0.12 : 0.35;
   camera.rotation.set(pitch, yaw, 0, "YXZ");
   canvas.dataset.playerPosition = [
     playerCollider.end.x.toFixed(2),
@@ -93,15 +101,17 @@ function setCameraFromCollider(): void {
     playerCollider.end.z.toFixed(2),
   ].join(",");
   canvas.dataset.playerYaw = yaw.toFixed(3);
+  canvas.dataset.playerStance = isCrawling ? "crawling" : "standing";
 }
 
 function resetPosition(): void {
   playerCollider.start.set(spawn.x, 0.35, spawn.z);
-  playerCollider.end.set(spawn.x, 1.35, spawn.z);
+  playerCollider.end.set(spawn.x, 0.35 + standingColliderHeight, spawn.z);
   velocity.set(0, 0, 0);
   yaw = Math.PI;
   pitch = 0;
-  onGround = false;
+  onGround = true;
+  isCrawling = false;
   setCameraFromCollider();
 }
 
@@ -126,14 +136,16 @@ function enableDragLookFallback(): void {
   welcomePanel.classList.add("hidden");
   hud.classList.remove("hidden");
   crosshair.classList.add("hidden");
-  controlInstructions.textContent = "WASD move · Drag to look · Esc releases pointer lock · R reset";
+  controlInstructions.textContent =
+    "WASD move · Space jump · Shift sprint · Ctrl/C crawl · Drag to look · Esc release · R reset";
 }
 
 function onPointerLockChange(): void {
   const locked = document.pointerLockElement === canvas;
   if (locked) {
     dragLookFallback = false;
-    controlInstructions.textContent = "WASD move · Mouse look · Esc release · R reset";
+    controlInstructions.textContent =
+      "WASD move · Space jump · Shift sprint · Ctrl/C crawl · Mouse look · Esc release · R reset";
   }
   welcomePanel.classList.toggle("hidden", locked || dragLookFallback);
   hud.classList.toggle("hidden", !locked && !dragLookFallback);
@@ -171,9 +183,30 @@ function resolveCollision(): void {
   }
 }
 
+function updateCrawlState(): void {
+  const wantsCrawl =
+    keys.has("ControlLeft") || keys.has("ControlRight") || keys.has("KeyC");
+  if (wantsCrawl === isCrawling) return;
+
+  if (!wantsCrawl && loaded) {
+    stanceClearanceCollider.start.copy(playerCollider.end);
+    stanceClearanceCollider.end.set(
+      playerCollider.end.x,
+      playerCollider.start.y + standingColliderHeight,
+      playerCollider.end.z,
+    );
+    if (worldOctree.capsuleIntersect(stanceClearanceCollider)) return;
+  }
+
+  const colliderHeight = wantsCrawl ? crawlingColliderHeight : standingColliderHeight;
+  playerCollider.end.y = playerCollider.start.y + colliderHeight;
+  isCrawling = wantsCrawl;
+}
+
 function updatePlayer(delta: number): void {
+  updateCrawlState();
   forward.set(-Math.sin(yaw), 0, -Math.cos(yaw)).normalize();
-  right.crossVectors(worldUp, forward).normalize();
+  right.crossVectors(forward, worldUp).normalize();
   moveDirection.set(0, 0, 0);
 
   if (keys.has("KeyW")) moveDirection.add(forward);
@@ -182,7 +215,8 @@ function updatePlayer(delta: number): void {
   if (keys.has("KeyA")) moveDirection.sub(right);
   if (moveDirection.lengthSq() > 0) moveDirection.normalize();
 
-  const speed = keys.has("ShiftLeft") ? 5.0 : 3.2;
+  const sprinting = keys.has("ShiftLeft") || keys.has("ShiftRight");
+  const speed = isCrawling ? 1.2 : sprinting ? 5.0 : 3.2;
   velocity.x = moveDirection.x * speed;
   velocity.z = moveDirection.z * speed;
   velocity.y -= 24 * delta;
@@ -206,8 +240,21 @@ document.addEventListener("pointerlockchange", onPointerLockChange);
 document.addEventListener("pointerlockerror", enableDragLookFallback);
 document.addEventListener("mousemove", onMouseMove);
 document.addEventListener("keydown", (event) => {
+  if (event.code === "Space") {
+    const controlsActive = document.pointerLockElement === canvas || dragLookFallback;
+    if (controlsActive) event.preventDefault();
+    if (!event.repeat && loaded && onGround && controlsActive) {
+      velocity.y = 8;
+      onGround = false;
+    }
+    return;
+  }
   if (event.code === "KeyR") resetPosition();
-  if (event.code.startsWith("Key") || event.code.startsWith("Shift")) {
+  if (
+    event.code.startsWith("Key") ||
+    event.code.startsWith("Shift") ||
+    event.code.startsWith("Control")
+  ) {
     keys.add(event.code);
   }
 });

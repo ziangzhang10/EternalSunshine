@@ -14,10 +14,13 @@
 - Added the Three.js/Vite/TypeScript viewer with GLB loading progress/error
   states, pointer lock, WASD movement, gravity, capsule/Octree collision, and
   reset controls.
+- Corrected left/right strafing and added jump, sprint, and held-to-crawl
+  controls (Ctrl or C).
 - Added one Pages artifact with a project landing page and the Sanssouci viewer
   at `/EternalSunshine/SchlossSanssouci/`.
 - Added CI on pull requests and pushes to `main`, including TypeScript checks,
-  production build, and a Playwright smoke test that verifies the GLB loads.
+  production build, and Playwright coverage for GLB loading, strafing, sprint,
+  jump, and crawl.
 - Configured successful pushes to `main` to deploy the Pages artifact; pull
   requests do not publish.
 - Added shared repository instructions and architecture/progress docs.
