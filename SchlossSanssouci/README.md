@@ -46,9 +46,10 @@ npm run dev
 ```
 
 Open the local URL printed by Vite. Click **Enter the palace**, then use WASD
-and the mouse. Space jumps, hold Shift to sprint, and hold Ctrl or C to crawl.
-The C key is an alternative because browsers reserve some Ctrl+WASD shortcuts.
-Esc releases the pointer, and R resets to the forecourt.
+and the mouse. Space jumps, hold Shift to sprint, and hold C to crawl. In
+supported Chrome versions, the viewer captures browser shortcuts while active;
+press Esc to exit the simulation. Browser and operating-system shortcuts may
+still work in unsupported environments. R resets to the forecourt.
 
 ```powershell
 npm run typecheck

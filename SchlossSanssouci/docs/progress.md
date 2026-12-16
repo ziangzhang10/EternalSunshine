@@ -15,7 +15,9 @@
   states, pointer lock, WASD movement, gravity, capsule/Octree collision, and
   reset controls.
 - Corrected left/right strafing and added jump, sprint, and held-to-crawl
-  controls (Ctrl or C).
+  controls (C).
+- Added Chrome's Keyboard Lock API to capture browser shortcuts during the
+  simulation, with Escape to exit and a fallback notice where unsupported.
 - Added one Pages artifact with a project landing page and the Sanssouci viewer
   at `/EternalSunshine/SchlossSanssouci/`.
 - Added CI on pull requests and pushes to `main`, including TypeScript checks,

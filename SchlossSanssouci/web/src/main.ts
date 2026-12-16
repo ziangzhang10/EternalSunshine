@@ -23,6 +23,25 @@ const controlInstructions = requiredElement<HTMLElement>("#control-instructions"
 const enterButton = requiredElement<HTMLButtonElement>("#enter-button");
 const resetButton = requiredElement<HTMLButtonElement>("#reset-button");
 
+interface KeyboardLockManager {
+  lock(): Promise<void>;
+  unlock(): void;
+}
+
+function isKeyboardLockManager(value: unknown): value is KeyboardLockManager {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "lock" in value &&
+    typeof value.lock === "function" &&
+    "unlock" in value &&
+    typeof value.unlock === "function"
+  );
+}
+
+const keyboardApi: unknown = Reflect.get(navigator, "keyboard");
+const keyboardLockManager = isKeyboardLockManager(keyboardApi) ? keyboardApi : undefined;
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#afc0c5");
 
@@ -76,9 +95,11 @@ let yaw = Math.PI;
 let pitch = 0;
 let onGround = false;
 let isCrawling = false;
+let jumpRequested = false;
 let loaded = false;
 let dragLookFallback = false;
 let isDragging = false;
+let keyboardLockActive = false;
 let lastFrame = performance.now();
 let lastPointerX = 0;
 let lastPointerY = 0;
@@ -108,11 +129,45 @@ function resetPosition(): void {
   playerCollider.start.set(spawn.x, 0.35, spawn.z);
   playerCollider.end.set(spawn.x, 0.35 + standingColliderHeight, spawn.z);
   velocity.set(0, 0, 0);
+  jumpRequested = false;
   yaw = Math.PI;
   pitch = 0;
   onGround = true;
   isCrawling = false;
   setCameraFromCollider();
+}
+
+function updateControlInstructions(lookInstructions: string): void {
+  const shortcutStatus = keyboardLockActive
+    ? "Browser shortcuts captured"
+    : "Browser shortcuts may remain active";
+  controlInstructions.textContent =
+    `WASD move · Space jump · Shift sprint · C crawl · ${lookInstructions} · Esc exit · R reset · ${shortcutStatus}`;
+}
+
+function releaseKeyboardLock(): void {
+  keyboardLockManager?.unlock();
+  keyboardLockActive = false;
+}
+
+async function requestKeyboardLock(): Promise<void> {
+  if (!keyboardLockManager) {
+    updateControlInstructions(
+      document.pointerLockElement === canvas ? "Mouse look" : "Drag to look",
+    );
+    return;
+  }
+
+  try {
+    await keyboardLockManager.lock();
+    keyboardLockActive = true;
+  } catch (error) {
+    keyboardLockActive = false;
+    console.warn("Could not capture browser keyboard shortcuts.", error);
+  }
+  updateControlInstructions(
+    document.pointerLockElement === canvas ? "Mouse look" : "Drag to look",
+  );
 }
 
 function showError(message: string): void {
@@ -124,11 +179,13 @@ function showError(message: string): void {
 
 async function lockPointer(): Promise<void> {
   if (!loaded) return;
+  const keyboardLockRequest = requestKeyboardLock();
   try {
     await canvas.requestPointerLock();
   } catch {
     enableDragLookFallback();
   }
+  await keyboardLockRequest;
 }
 
 function enableDragLookFallback(): void {
@@ -136,20 +193,32 @@ function enableDragLookFallback(): void {
   welcomePanel.classList.add("hidden");
   hud.classList.remove("hidden");
   crosshair.classList.add("hidden");
-  controlInstructions.textContent =
-    "WASD move · Space jump · Shift sprint · Ctrl/C crawl · Drag to look · Esc release · R reset";
+  updateControlInstructions("Drag to look");
 }
 
 function onPointerLockChange(): void {
   const locked = document.pointerLockElement === canvas;
   if (locked) {
     dragLookFallback = false;
-    controlInstructions.textContent =
-      "WASD move · Space jump · Shift sprint · Ctrl/C crawl · Mouse look · Esc release · R reset";
+    updateControlInstructions("Mouse look");
+  } else if (!dragLookFallback) {
+    releaseKeyboardLock();
   }
   welcomePanel.classList.toggle("hidden", locked || dragLookFallback);
   hud.classList.toggle("hidden", !locked && !dragLookFallback);
   crosshair.classList.toggle("hidden", !locked);
+}
+
+function exitSimulation(): void {
+  keys.clear();
+  jumpRequested = false;
+  releaseKeyboardLock();
+  if (document.pointerLockElement === canvas) {
+    document.exitPointerLock();
+    return;
+  }
+  dragLookFallback = false;
+  onPointerLockChange();
 }
 
 function onMouseMove(event: MouseEvent): void {
@@ -184,8 +253,7 @@ function resolveCollision(): void {
 }
 
 function updateCrawlState(): void {
-  const wantsCrawl =
-    keys.has("ControlLeft") || keys.has("ControlRight") || keys.has("KeyC");
+  const wantsCrawl = keys.has("KeyC");
   if (wantsCrawl === isCrawling) return;
 
   if (!wantsCrawl && loaded) {
@@ -205,6 +273,11 @@ function updateCrawlState(): void {
 
 function updatePlayer(delta: number): void {
   updateCrawlState();
+  if (jumpRequested && onGround) {
+    velocity.y = 8;
+    onGround = false;
+  }
+  jumpRequested = false;
   forward.set(-Math.sin(yaw), 0, -Math.cos(yaw)).normalize();
   right.crossVectors(forward, worldUp).normalize();
   moveDirection.set(0, 0, 0);
@@ -240,26 +313,31 @@ document.addEventListener("pointerlockchange", onPointerLockChange);
 document.addEventListener("pointerlockerror", enableDragLookFallback);
 document.addEventListener("mousemove", onMouseMove);
 document.addEventListener("keydown", (event) => {
+  const controlsActive = document.pointerLockElement === canvas || dragLookFallback;
+  if (!controlsActive) return;
+  event.preventDefault();
+
+  if (event.code === "Escape") {
+    exitSimulation();
+    return;
+  }
   if (event.code === "Space") {
-    const controlsActive = document.pointerLockElement === canvas || dragLookFallback;
-    if (controlsActive) event.preventDefault();
-    if (!event.repeat && loaded && onGround && controlsActive) {
-      velocity.y = 8;
-      onGround = false;
-    }
+    if (!event.repeat && loaded) jumpRequested = true;
     return;
   }
   if (event.code === "KeyR") resetPosition();
   if (
     event.code.startsWith("Key") ||
-    event.code.startsWith("Shift") ||
-    event.code.startsWith("Control")
+    event.code.startsWith("Shift")
   ) {
     keys.add(event.code);
   }
 });
 document.addEventListener("keyup", (event) => keys.delete(event.code));
-document.addEventListener("pointerlockchange", () => keys.clear());
+document.addEventListener("pointerlockchange", () => {
+  keys.clear();
+  jumpRequested = false;
+});
 canvas.addEventListener("click", lockPointer);
 canvas.addEventListener("pointerdown", (event) => {
   if (!dragLookFallback) return;
@@ -273,7 +351,11 @@ canvas.addEventListener("pointerup", () => {
 });
 enterButton.addEventListener("click", lockPointer);
 resetButton.addEventListener("click", resetPosition);
-window.addEventListener("blur", () => keys.clear());
+window.addEventListener("blur", () => {
+  keys.clear();
+  jumpRequested = false;
+  releaseKeyboardLock();
+});
 
 resize();
 resetPosition();

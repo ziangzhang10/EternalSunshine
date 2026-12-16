@@ -22,6 +22,9 @@ test("supports reversed strafe, sprint, jump, and crawl controls", async ({ page
   await page.getByRole("button", { name: "Enter the palace" }).click();
 
   const canvas = page.locator("#viewport");
+  await expect(page.locator("#control-instructions")).toContainText(
+    "Browser shortcuts captured",
+  );
   const readPosition = async () => {
     const position = await canvas.getAttribute("data-player-position");
     if (!position) throw new Error("Player position is unavailable.");
@@ -73,17 +76,18 @@ test("supports reversed strafe, sprint, jump, and crawl controls", async ({ page
 
   await page.keyboard.press("r");
   const [, standingAgainY] = await readPosition();
-  await page.keyboard.down("Control");
+  await page.keyboard.down("c");
   await expect(canvas).toHaveAttribute("data-player-stance", "crawling");
   const [, crawlingY] = await readPosition();
   expect(crawlingY).toBeLessThan(standingAgainY - 0.5);
-  await page.keyboard.up("Control");
+  await page.keyboard.up("c");
   await expect(canvas).toHaveAttribute("data-player-stance", "standing");
   const [, standingAfterCrawlY] = await readPosition();
   expect(standingAfterCrawlY).toBeGreaterThan(crawlingY + 0.5);
 
-  await page.keyboard.down("c");
-  await expect(canvas).toHaveAttribute("data-player-stance", "crawling");
-  await page.keyboard.up("c");
-  await expect(canvas).toHaveAttribute("data-player-stance", "standing");
+  await page.keyboard.press("Control+w");
+  await expect(canvas).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { name: "Explore the palace" })).toBeVisible();
 });

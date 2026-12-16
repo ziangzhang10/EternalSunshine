@@ -34,8 +34,10 @@ camera, gravity, player capsule, and collision calculations.
 - **Three.js** owns the scene, renderer, lighting, resize handling, and GLB
   loading.
 - Browser pointer lock handles mouse look; WASD input drives the player.
-- Space jumps while grounded, Shift sprints, and Ctrl/C lowers the player
-  capsule and movement speed for crawling.
+- Space jumps while grounded, Shift sprints, and C lowers the player capsule
+  and movement speed for crawling.
+- The viewer uses the Keyboard Lock API, when supported, to capture browser
+  shortcuts during the simulation; Escape exits and releases the lock.
 - A `Capsule` collider is tested against a static `Octree` built from the
   walkable GLB meshes. Gravity and collision response run in the animation loop.
 - The north entrance and partition doorway gaps are created only in the export
